@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منوی کافه آرامش</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .slide-up {
+            animation: slideUp 0.6s ease-out forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .menu-item {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .category-btn {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .category-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .category-btn:hover::before {
+            left: 100%;
+        }
+        
+        .blur-bg {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #8B4513, #D2691E);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-amber-50 to-orange-100 min-h-screen">
+    
+    <!-- Customer Info Form -->
+    <div id="customer-form" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-md fade-in">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold gradient-text mb-2">☕ کافه آرامش</h1>
+                <p class="text-amber-700">خوش آمدید! لطفاً اطلاعات خود را وارد کنید</p>
+            </div>
+            
+            <form onsubmit="startOrder(event)" class="space-y-6">
+                <div class="slide-up" style="animation-delay: 0.2s;">
+                    <label class="block text-gray-700 font-medium mb-2">شماره میز</label>
+                    <input type="number" id="tableNumber" required min="1" max="50" 
+                           class="w-full px-4 py-3 border border-amber-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all"
+                           placeholder="مثال: ۵">
+                </div>
+                
+                <div class="slide-up" style="animation-delay: 0.3s;">
+                    <label class="block text-gray-700 font-medium mb-2">نام</label>
+                    <input type="text" id="firstName" required 
+                           class="w-full px-4 py-3 border border-amber-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all"
+                           placeholder="نام خود را وارد کنید">
+                </div>
+                
+                <div class="slide-up" style="animation-delay: 0.4s;">
+                    <label class="block text-gray-700 font-medium mb-2">نام خانوادگی</label>
+                    <input type="text" id="lastName" required 
+                           class="w-full px-4 py-3 border border-amber-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all"
+                           placeholder="نام خانوادگی خود را وارد کنید">
+                </div>
+                
+                <button type="submit" class="w-full bg-amber-600 text-white py-4 rounded-xl font-semibold text-lg hover:bg-amber-700 transition-all duration-300 transform hover:scale-105 shadow-lg slide-up" style="animation-delay: 0.5s;">
+                    شروع سفارش 🍽️
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Menu -->
+    <div id="main-menu" class="hidden">
+        <!-- Header -->
+        <header class="blur-bg sticky top-0 z-50 border-b border-amber-200">
+            <div class="container mx-auto px-4 py-4">
+                <div class="flex justify-between items-center">
+                    <div class="text-center flex-1">
+                        <h1 class="text-2xl font-bold gradient-text">☕ کافه آرامش</h1>
+                        <p class="text-amber-700 text-sm" id="customer-info"></p>
+                    </div>
+                    <button onclick="showCart()" class="relative bg-amber-600 text-white p-3 rounded-full hover:bg-amber-700 transition-all">
+                        🛒
+                        <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center hidden">0</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Category Navigation -->
+        <nav class="container mx-auto px-4 py-6">
+            <div class="flex justify-center space-x-2 space-x-reverse">
+                <button onclick="showCategory('hot')" class="category-btn bg-amber-600 text-white px-6 py-3 rounded-full font-medium shadow-lg" id="hot-btn">
+                    🔥 نوشیدنی‌های گرم
+                </button>
+                <button onclick="showCategory('cold')" class="category-btn bg-white text-amber-700 px-6 py-3 rounded-full font-medium shadow-lg border border-amber-200" id="cold-btn">
+                    🧊 نوشیدنی‌های سرد
+                </button>
+                <button onclick="showCategory('food')" class="category-btn bg-white text-amber-700 px-6 py-3 rounded-full font-medium shadow-lg border border-amber-200" id="food-btn">
+                    🍰 غذا و دسر
+                </button>
+            </div>
+        </nav>
+
+        <!-- Menu Content -->
+        <main class="container mx-auto px-4 pb-8">
+            <!-- Hot Drinks -->
+            <div id="hot-category" class="menu-category">
+                <div class="grid gap-4 md:grid-cols-2">
+                    <div class="menu-item bg-white rounded-2xl p-6 shadow-lg border border-amber-100">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800 mb-2">اسپرسو کلاسیک ☕</h3>
+                                <p class="text-gray-600 text-sm leading-relaxed">قهوه خالص و قوی با طعم بی‌نظیر</p>
+                            </div>
+                            <span class="text-2xl font-bold text-amber-600">۲۵,۰۰۰</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-xs text-amber-700 bg-amber-50 px-3 py-1 rounded-full">تلخ</div>
+                            <button onclick="addToCart('اسپرسو کلاسیک', 25000)" class="bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 transition-all">
+                                افزودن +
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="menu-item bg-white rounded-2xl p-6 shadow-lg border border-amber-100">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800 mb-2">کاپوچینو ☕</h3>
+                                <p class="text-gray-600 text-sm leading-relaxed">ترکیب عالی اسپرسو، شیر و فوم</p>
+                            </div>
+                            <span class="text-2xl font-bold text-amber-600">۳۵,۰۰۰</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-xs text-amber-700 bg-amber-50 px-3 py-1 rounded-full">ملایم</div>
+                            <button onclick="addToCart('کاپوچینو', 35000)" class="bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 transition-all">
+                                افزودن +
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="menu-item bg-white rounded-2xl p-6 shadow-lg border border-amber-100">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800 mb-2">لاته وانیلی ☕</h3>
+                                <p class="text-gray-600 text-sm leading-relaxed">قهوه نرم با طعم وانیل طبیعی</p>
+                            </div>
+                            <span class="text-2xl font-bold text-amber-600">۴۰,۰۰۰</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-xs text-amber-700 bg-amber-50 px-3 py-1 rounded-full">شیرین</div>
+                            <button onclick="addToCart('لاته وانیلی', 40000)" class="bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 transition-all">
+                                افزودن +
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="menu-item bg-white rounded-2xl p-6 shadow-lg border border-amber-100">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800 mb-2">هات چاکلت 🍫</h3>
+                                <p class="text-gray-600 text-sm leading-relaxed">شکلات داغ با خامه و مارشمالو</p>
+                            </div>
+                            <span class="text-2xl font-bold text-amber-600">۳۸,۰۰۰</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-xs text-amber-700 bg-amber-50 px-3 py-1 rounded-full">شیرین</div>
+                            <button onclick="addToCart('هات چاکلت', 38000)" class="bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 transition-all">
+                                افزودن +
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cold Drinks -->
+            <div id="cold-category" class="menu-category hidden">
+                <div class="grid gap-4 md:grid-cols-2">
+                    <div class="menu-item bg-white rounded-2xl p-6 shadow-lg border border-amber-100">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800 mb-2">آیس لاته 🧊</h3>
+                                <p class="text-gray-600 text-sm leading-relaxed">قهوه سرد با شیر و یخ</p>
+                            </div>
+                            <span class="text-2xl font-bold text-amber-600">۴۲,۰۰۰</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-xs text-amber-700 bg-amber-50 px-3 py-1 rounded-full">خنک</div>
+                            <button onclick="addToCart('آیس لاته', 42000)" class="bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 transition-all">
+                                افزودن +
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="menu-item bg-white rounded-2xl p-6 shadow-lg border border-amber-100">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800 mb-2">فراپه موکا 🥤</h3>
+                                <p class="text-gray-600 text-sm leading-relaxed">ترکیب قهوه، شکلات و یخ</p>
+                            </div>
+                            <span class="text-2xl font-bold text-amber-600">۴۵,۰۰۰</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-xs text-amber-700 bg-amber-50 px-3 py-1 rounded-full">شیرین</div>
+                            <button onclick="addToCart('فراپه موکا', 45000)" class="bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 transition-all">
+                                افزودن +
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="menu-item bg-white rounded-2xl p-6 shadow-lg border border-amber-100">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-xl font-semibent text-gray-800 mb-2">لیموناد تازه 🍋</h3>
+                                <p class="text-gray-600 text-sm leading-relaxed">آب لیمو طبیعی با نعنا</p>
+                            </div>
+                            <span class="text-2xl font-bold text-amber-600">۲۸,۰۰۰</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-xs text-amber-700 bg-amber-50 px-3 py-1 rounded-full">ترش</div>
+                            <button onclick="addToCart('لیموناد تازه', 28000)" class="bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 transition-all">
+                                افزودن +
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="menu-item bg-white rounded-2xl p-6 shadow-lg border border-amber-100">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800 mb-2">اسموتی توت فرنگی 🍓</h3>
+                                <p class="text-gray-600 text-sm leading-relaxed">میکس توت فرنگی و شیر</p>
+                            </div>
+                            <span class="text-2xl font-bold text-amber-600">۳۵,۰۰۰</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-xs text-amber-700 bg-amber-50 px-3 py-1 rounded-full">میوه‌ای</div>
+                            <button onclick="addToCart('اسموتی توت فرنگی', 35000)" class="bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 transition-all">
+                                افزودن +
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Food -->
+            <div id="food-category" class="menu-category hidden">
+                <div class="grid gap-4 md:grid-cols-2">
+                    <div class="menu-item bg-white rounded-2xl p-6 shadow-lg border border-amber-100">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800 mb-2">کروسان کره‌ای 🥐</h3>
+                                <p class="text-gray-600 text-sm leading-relaxed">کروسان تازه با کره و مربا</p>
+                            </div>
+                            <span class="text-2xl font-bold text-amber-600">۳۲,۰۰۰</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-xs text-amber-700 bg-amber-50 px-3 py-1 rounded-full">شیرین</div>
+                            <button onclick="addToCart('کروسان کره‌ای', 32000)" class="bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 transition-all">
+                                افزودن +
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="menu-item bg-white rounded-2xl p-6 shadow-lg border border-amber-100">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800 mb-2">چیزکیک بلوبری 🍰</h3>
+                                <p class="text-gray-600 text-sm leading-relaxed">کیک پنیر با توت آبی تازه</p>
+                            </div>
+                            <span class="text-2xl font-bold text-amber-600">۴۸,۰۰۰</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-xs text-amber-700 bg-amber-50 px-3 py-1 rounded-full">دسر</div>
+                            <button onclick="addToCart('چیزکیک بلوبری', 48000)" class="bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 transition-all">
+                                افزودن +
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="menu-item bg-white rounded-2xl p-6 shadow-lg border border-amber-100">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800 mb-2">ساندویچ کلاب 🥪</h3>
+                                <p class="text-gray-600 text-sm leading-relaxed">مرغ، پنیر، سبزیجات تازه</p>
+                            </div>
+                            <span class="text-2xl font-bold text-amber-600">۵۵,۰۰۰</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-xs text-amber-700 bg-amber-50 px-3 py-1 rounded-full">اصلی</div>
+                            <button onclick="addToCart('ساندویچ کلاب', 55000)" class="bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 transition-all">
+                                افزودن +
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="menu-item bg-white rounded-2xl p-6 shadow-lg border border-amber-100">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800 mb-2">تیرامیسو خانگی 🍮</h3>
+                                <p class="text-gray-600 text-sm leading-relaxed">دسر ایتالیایی با قهوه</p>
+                            </div>
+                            <span class="text-2xl font-bold text-amber-600">۵۲,۰۰۰</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-xs text-amber-700 bg-amber-50 px-3 py-1 rounded-full">دسر</div>
+                            <button onclick="addToCart('تیرامیسو خانگی', 52000)" class="bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 transition-all">
+                                افزودن +
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Cart Modal -->
+    <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md max-h-[80vh] overflow-hidden">
+            <div class="bg-amber-600 text-white p-6 text-center">
+                <h2 class="text-2xl font-bold">سبد خرید شما 🛒</h2>
+            </div>
+            
+            <div class="p-6 max-h-96 overflow-y-auto" id="cart-items">
+                <p class="text-center text-gray-500">سبد خرید خالی است</p>
+            </div>
+            
+            <div class="border-t p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-lg font-semibold">مجموع:</span>
+                    <span class="text-2xl font-bold text-amber-600" id="total-price">۰ تومان</span>
+                </div>
+                
+                <div class="flex space-x-3 space-x-reverse">
+                    <button onclick="closeCart()" class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-xl font-medium">
+                        بستن
+                    </button>
+                    <button onclick="submitOrder()" class="flex-1 bg-amber-600 text-white py-3 rounded-xl font-medium hover:bg-amber-700 transition-all" id="submit-order-btn">
+                        ثبت سفارش
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Waiter Login -->
+    <div id="waiter-login" class="hidden min-h-screen flex items-center justify-center p-4 bg-gray-100">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold gradient-text mb-2">👨‍🍳 ورود گارسون</h1>
+                <p class="text-gray-700">لطفاً اطلاعات خود را وارد کنید</p>
+            </div>
+            
+            <form onsubmit="waiterLogin(event)" class="space-y-6">
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">نام کاربری</label>
+                    <input type="text" id="waiter-username" required 
+                           class="w-full px-4 py-3 border border-amber-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all"
+                           placeholder="نام کاربری خود را وارد کنید">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">رمز عبور</label>
+                    <input type="password" id="waiter-password" required 
+                           class="w-full px-4 py-3 border border-amber-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all"
+                           placeholder="رمز عبور خود را وارد کنید">
+                </div>
+                
+                <button type="submit" class="w-full bg-amber-600 text-white py-4 rounded-xl font-semibold text-lg hover:bg-amber-700 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                    ورود به پنل 🔐
+                </button>
+                
+                <button type="button" onclick="showCustomerView()" class="w-full bg-gray-300 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-400 transition-all">
+                    بازگشت
+                </button>
+            </form>
+            
+            <div class="mt-6 p-4 bg-amber-50 rounded-xl text-sm text-amber-800">
+                <p><strong>اطلاعات ورود:</strong></p>
+                <p>نام کاربری: waiter</p>
+                <p>رمز عبور: 1234</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Waiter Panel -->
+    <div id="waiter-panel" class="hidden min-h-screen bg-gray-100">
+        <div class="bg-amber-800 text-white p-6">
+            <div class="flex justify-between items-center">
+                <h1 class="text-2xl font-bold">پنل گارسون 👨‍🍳</h1>
+                <div class="flex space-x-3 space-x-reverse">
+                    <button onclick="showDailyReport()" class="bg-green-600 px-4 py-2 rounded-lg hover:bg-green-700 transition-all">
+                        گزارش روزانه 📊
+                    </button>
+                    <button onclick="logoutWaiter()" class="bg-red-600 px-4 py-2 rounded-lg hover:bg-red-700 transition-all">
+                        خروج
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="container mx-auto p-6">
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                <h2 class="text-xl font-bold mb-4">سفارشات جدید</h2>
+                <div id="orders-list">
+                    <p class="text-center text-gray-500 py-8">هنوز سفارشی ثبت نشده است</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Report Modal -->
+    <div id="daily-report-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-lg max-h-[80vh] overflow-hidden">
+            <div class="bg-green-600 text-white p-6 text-center">
+                <h2 class="text-2xl font-bold">گزارش روزانه 📊</h2>
+                <p class="text-green-100" id="report-date"></p>
+            </div>
+            
+            <div class="p-6 max-h-96 overflow-y-auto">
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="bg-blue-50 p-4 rounded-xl text-center">
+                        <div class="text-3xl font-bold text-blue-600" id="total-orders">0</div>
+                        <div class="text-sm text-blue-800">تعداد سفارشات</div>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-xl text-center">
+                        <div class="text-3xl font-bold text-green-600" id="total-revenue">0</div>
+                        <div class="text-sm text-green-800">درآمد کل</div>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-xl text-center">
+                        <div class="text-3xl font-bold text-amber-600" id="completed-orders">0</div>
+                        <div class="text-sm text-amber-800">تحویل شده</div>
+                    </div>
+                    <div class="bg-red-50 p-4 rounded-xl text-center">
+                        <div class="text-3xl font-bold text-red-600" id="pending-orders">0</div>
+                        <div class="text-sm text-red-800">در انتظار</div>
+                    </div>
+                </div>
+                
+                <div class="border-t pt-4">
+                    <h3 class="font-bold mb-3">پرفروش‌ترین آیتم‌ها:</h3>
+                    <div id="popular-items">
+                        <p class="text-gray-500 text-center">داده‌ای موجود نیست</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t p-6">
+                <button onclick="closeDailyReport()" class="w-full bg-gray-300 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-400 transition-all">
+                    بستن
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 text-center max-w-sm w-full">
+            <div class="text-6xl mb-4">✅</div>
+            <h2 class="text-2xl font-bold text-green-600 mb-2">سفارش ثبت شد!</h2>
+            <p class="text-gray-600 mb-6">سفارش شما با موفقیت ثبت شد و به آشپزخانه ارسال گردید.</p>
+            <button onclick="closeSuccessModal()" class="bg-amber-600 text-white px-8 py-3 rounded-xl font-medium hover:bg-amber-700 transition-all">
+                متوجه شدم
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating Waiter Access -->
+    <div class="fixed bottom-6 left-6 floating">
+        <button onclick="showWaiterPanel()" class="bg-gray-800 text-white p-4 rounded-full shadow-2xl hover:bg-gray-900 transition-all duration-300 hover:scale-110" title="پنل گارسون">
+            👨‍🍳
+        </button>
+    </div>
+
+    <script>
+        let customerInfo = {};
+        let cart = [];
+        let orders = [];
+        let orderCounter = 1;
+
+        function startOrder(event) {
+            event.preventDefault();
+            
+            customerInfo = {
+                tableNumber: document.getElementById('tableNumber').value,
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value
+            };
+            
+            document.getElementById('customer-form').classList.add('hidden');
+            document.getElementById('main-menu').classList.remove('hidden');
+            
+            document.getElementById('customer-info').textContent = 
+                `میز ${customerInfo.tableNumber} - ${customerInfo.firstName} ${customerInfo.lastName}`;
+        }
+
+        function showCategory(category) {
+            // Hide all categories
+            document.querySelectorAll('.menu-category').forEach(cat => {
+                cat.classList.add('hidden');
+            });
+            
+            // Reset all buttons
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-600', 'text-white');
+                btn.classList.add('bg-white', 'text-amber-700', 'border', 'border-amber-200');
+            });
+            
+            // Show selected category
+            document.getElementById(category + '-category').classList.remove('hidden');
+            
+            // Highlight selected button
+            const selectedBtn = document.getElementById(category + '-btn');
+            selectedBtn.classList.remove('bg-white', 'text-amber-700', 'border', 'border-amber-200');
+            selectedBtn.classList.add('bg-amber-600', 'text-white');
+            
+            // Add animation to menu items
+            const menuItems = document.querySelectorAll(`#${category}-category .menu-item`);
+            menuItems.forEach((item, index) => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateY(30px)';
+                setTimeout(() => {
+                    item.style.transition = 'all 0.6s ease-out';
+                    item.style.opacity = '1';
+                    item.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        }
+
+        function addToCart(itemName, price) {
+            const existingItem = cart.find(item => item.name === itemName);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    name: itemName,
+                    price: price,
+                    quantity: 1
+                });
+            }
+            
+            updateCartDisplay();
+            
+            // Show success animation
+            const button = event.target;
+            const originalText = button.textContent;
+            button.textContent = 'اضافه شد ✓';
+            button.classList.add('bg-green-500');
+            
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.classList.remove('bg-green-500');
+            }, 1000);
+        }
+
+        function updateCartDisplay() {
+            const cartCount = document.getElementById('cart-count');
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            if (totalItems > 0) {
+                cartCount.textContent = totalItems;
+                cartCount.classList.remove('hidden');
+            } else {
+                cartCount.classList.add('hidden');
+            }
+        }
+
+        function showCart() {
+            const cartModal = document.getElementById('cart-modal');
+            const cartItems = document.getElementById('cart-items');
+            const totalPrice = document.getElementById('total-price');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-center text-gray-500">سبد خرید خالی است</p>';
+                totalPrice.textContent = '۰ تومان';
+            } else {
+                let itemsHTML = '';
+                let total = 0;
+                
+                cart.forEach((item, index) => {
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+                    
+                    itemsHTML += `
+                        <div class="flex justify-between items-center py-3 border-b">
+                            <div>
+                                <h4 class="font-medium">${item.name}</h4>
+                                <p class="text-sm text-gray-600">${item.price.toLocaleString()} تومان × ${item.quantity}</p>
+                            </div>
+                            <div class="flex items-center space-x-2 space-x-reverse">
+                                <button onclick="changeQuantity(${index}, -1)" class="bg-red-500 text-white w-8 h-8 rounded-full text-sm">-</button>
+                                <span class="mx-2">${item.quantity}</span>
+                                <button onclick="changeQuantity(${index}, 1)" class="bg-green-500 text-white w-8 h-8 rounded-full text-sm">+</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                cartItems.innerHTML = itemsHTML;
+                totalPrice.textContent = total.toLocaleString() + ' تومان';
+            }
+            
+            cartModal.classList.remove('hidden');
+        }
+
+        function changeQuantity(index, change) {
+            cart[index].quantity += change;
+            
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+            
+            updateCartDisplay();
+            showCart(); // Refresh cart display
+        }
+
+        function closeCart() {
+            document.getElementById('cart-modal').classList.add('hidden');
+        }
+
+        function submitOrder() {
+            if (cart.length === 0) {
+                alert('سبد خرید خالی است!');
+                return;
+            }
+            
+            const order = {
+                id: orderCounter++,
+                customer: customerInfo,
+                items: [...cart],
+                total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+                time: new Date().toLocaleString('fa-IR'),
+                status: 'جدید'
+            };
+            
+            orders.push(order);
+            cart = [];
+            updateCartDisplay();
+            closeCart();
+            
+            // Show success modal
+            document.getElementById('success-modal').classList.remove('hidden');
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('success-modal').classList.add('hidden');
+        }
+
+        function showWaiterPanel() {
+            document.getElementById('main-menu').classList.add('hidden');
+            document.getElementById('customer-form').classList.add('hidden');
+            document.getElementById('waiter-login').classList.remove('hidden');
+        }
+
+        function waiterLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('waiter-username').value;
+            const password = document.getElementById('waiter-password').value;
+            
+            if (username === 'waiter' && password === '1234') {
+                document.getElementById('waiter-login').classList.add('hidden');
+                document.getElementById('waiter-panel').classList.remove('hidden');
+                displayOrders();
+            } else {
+                alert('نام کاربری یا رمز عبور اشتباه است!');
+            }
+        }
+
+        function logoutWaiter() {
+            document.getElementById('waiter-panel').classList.add('hidden');
+            document.getElementById('waiter-username').value = '';
+            document.getElementById('waiter-password').value = '';
+            showCustomerView();
+        }
+
+        function showCustomerView() {
+            document.getElementById('waiter-panel').classList.add('hidden');
+            document.getElementById('waiter-login').classList.add('hidden');
+            if (customerInfo.firstName) {
+                document.getElementById('main-menu').classList.remove('hidden');
+            } else {
+                document.getElementById('customer-form').classList.remove('hidden');
+            }
+        }
+
+        function displayOrders() {
+            const ordersList = document.getElementById('orders-list');
+            
+            // Only show pending orders
+            const pendingOrders = orders.filter(order => order.status === 'جدید');
+            
+            if (pendingOrders.length === 0) {
+                ordersList.innerHTML = '<p class="text-center text-gray-500 py-8">هنوز سفارش جدیدی ثبت نشده است</p>';
+                return;
+            }
+            
+            let ordersHTML = '';
+            
+            pendingOrders.forEach(order => {
+                let itemsHTML = '';
+                order.items.forEach(item => {
+                    itemsHTML += `<li class="text-sm">${item.name} × ${item.quantity}</li>`;
+                });
+                
+                ordersHTML += `
+                    <div class="bg-gray-50 rounded-xl p-4 mb-4 border-l-4 border-amber-500">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="font-bold text-lg">سفارش #${order.id}</h3>
+                                <p class="text-gray-600">میز ${order.customer.tableNumber} - ${order.customer.firstName} ${order.customer.lastName}</p>
+                                <p class="text-sm text-gray-500">${order.time}</p>
+                            </div>
+                            <div class="text-left">
+                                <span class="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm pulse">${order.status}</span>
+                                <p class="text-xl font-bold text-amber-600 mt-2">${order.total.toLocaleString()} تومان</p>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <h4 class="font-medium mb-2">آیتم‌های سفارش:</h4>
+                            <ul class="list-disc list-inside space-y-1">
+                                ${itemsHTML}
+                            </ul>
+                        </div>
+                        <div class="flex justify-end">
+                            <button onclick="markAsDelivered(${order.id})" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-all font-medium">
+                                تحویل داده شد ✅
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            ordersList.innerHTML = ordersHTML;
+        }
+
+        function markAsDelivered(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (order) {
+                order.status = 'تحویل شده';
+                order.deliveredTime = new Date().toLocaleString('fa-IR');
+                displayOrders(); // Refresh the display
+                
+                // Show success message
+                const button = event.target;
+                const originalText = button.textContent;
+                button.textContent = 'تحویل شد ✓';
+                button.classList.add('bg-gray-500');
+                button.disabled = true;
+                
+                setTimeout(() => {
+                    displayOrders(); // Remove from list after animation
+                }, 1000);
+            }
+        }
+
+        function showDailyReport() {
+            const today = new Date().toLocaleDateString('fa-IR');
+            document.getElementById('report-date').textContent = today;
+            
+            // Calculate statistics
+            const totalOrdersCount = orders.length;
+            const totalRevenue = orders.reduce((sum, order) => sum + order.total, 0);
+            const completedOrdersCount = orders.filter(order => order.status === 'تحویل شده').length;
+            const pendingOrdersCount = orders.filter(order => order.status === 'جدید').length;
+            
+            // Update display
+            document.getElementById('total-orders').textContent = totalOrdersCount;
+            document.getElementById('total-revenue').textContent = totalRevenue.toLocaleString() + ' تومان';
+            document.getElementById('completed-orders').textContent = completedOrdersCount;
+            document.getElementById('pending-orders').textContent = pendingOrdersCount;
+            
+            // Calculate popular items
+            const itemCounts = {};
+            orders.forEach(order => {
+                order.items.forEach(item => {
+                    itemCounts[item.name] = (itemCounts[item.name] || 0) + item.quantity;
+                });
+            });
+            
+            const sortedItems = Object.entries(itemCounts)
+                .sort(([,a], [,b]) => b - a)
+                .slice(0, 5);
+            
+            let popularItemsHTML = '';
+            if (sortedItems.length > 0) {
+                sortedItems.forEach(([name, count], index) => {
+                    popularItemsHTML += `
+                        <div class="flex justify-between items-center py-2 border-b">
+                            <span class="font-medium">${index + 1}. ${name}</span>
+                            <span class="bg-amber-100 text-amber-800 px-2 py-1 rounded-full text-sm">${count} عدد</span>
+                        </div>
+                    `;
+                });
+            } else {
+                popularItemsHTML = '<p class="text-gray-500 text-center">داده‌ای موجود نیست</p>';
+            }
+            
+            document.getElementById('popular-items').innerHTML = popularItemsHTML;
+            document.getElementById('daily-report-modal').classList.remove('hidden');
+        }
+
+        function closeDailyReport() {
+            document.getElementById('daily-report-modal').classList.add('hidden');
+        }
+
+        // Initialize animations on load
+        window.addEventListener('load', function() {
+            const elements = document.querySelectorAll('.fade-in, .slide-up');
+            elements.forEach((el, index) => {
+                setTimeout(() => {
+                    el.style.animationPlayState = 'running';
+                }, index * 100);
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96a74e6ad416d6a8',t:'MTc1NDQwNzUxNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
